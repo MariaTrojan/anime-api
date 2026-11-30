@@ -13,8 +13,8 @@ const rotasEstudios = new Router();
 
 rotasEstudios.route('/estudio')
     .get(verificaJWT, getEstudios)
-    .post(verificaJWT, addEstudio)
-    .put(verificaJWT, updateEstudio);
+    .post(verificaJWT, verificaAdmin, addEstudio)
+    .put(verificaJWT, verificaAdmin, updateEstudio);
 
 rotasEstudios.route('/estudio/:id')
     .get(verificaJWT, getEstudioPorId)

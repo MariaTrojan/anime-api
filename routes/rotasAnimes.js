@@ -13,8 +13,8 @@ const rotasAnimes = new Router();
 
 rotasAnimes.route('/anime')
     .get(verificaJWT, getAnimes)
-    .post(verificaJWT, addAnime)
-    .put(verificaJWT, updateAnime);
+    .post(verificaJWT, verificaAdmin, addAnime)
+    .put(verificaJWT, verificaAdmin, updateAnime);
 
 rotasAnimes.route('/anime/:id')
     .get(verificaJWT, getAnimePorId)
