@@ -1,15 +1,14 @@
 const { prisma } = require('../db');
 
-const getAcompanhamentosDB = async () => {
+// 1. Listar apenas os acompanhamentos do usuário logado
+const getAcompanhamentosDB = async (emailLogado) => {
     try {
         const dados = await prisma.acompanhamentos.findMany({
-            include: {
-                animes: true
-            },
+            where: { usuario_email: emailLogado },
+            include: { animes: true },
             orderBy: { id: 'asc' }
         });
 
-        // formata os dados retornados pelo Prisma antes de enviar em formato JSON para o Frontend.
         return dados.map((item) => ({
             id: item.id,
             status: item.status,
@@ -23,31 +22,8 @@ const getAcompanhamentosDB = async () => {
     }
 };
 
-const getAcompanhamentoPorIdDB = async (id) => {
-    try {
-        const item = await prisma.acompanhamentos.findUnique({
-            where: { id: parseInt(id) },
-            include: { animes: true } // com include não precisa ficar usando JOIN
-        });
-
-        if (!item) {
-            throw "Nenhum registro encontrado com o id: " + id;
-        }
-
-        return {
-            id: item.id,
-            status: item.status,
-            episodios_assistidos: item.episodios_assistidos,
-            nota: item.nota !== null ? Number(item.nota) : null,
-            anime_id: item.anime_id,
-            anime_titulo: item.animes?.titulo || `Anime #${item.anime_id}`
-        };
-    } catch (err) {
-        throw "Erro ao recuperar o acompanhamento: " + err;
-    }
-};
-
-const addAcompanhamentoDB = async (body) => {
+// 2. Inserir vinculando ao usuário logado
+const addAcompanhamentoDB = async (body, emailLogado) => {
     try {
         const { status, episodios_assistidos, nota, anime_id } = body;
 
@@ -56,83 +32,23 @@ const addAcompanhamentoDB = async (body) => {
             throw "A quantidade de episódios assistidos não pode ser negativa.";
         }
 
-        const animeIdNum = parseInt(anime_id);
-        if (!animeIdNum) {
-            throw "O identificador do anime é obrigatório.";
-        }
-
         const anime = await prisma.animes.findUnique({
-            where: { id: animeIdNum }
+            where: { id: parseInt(anime_id) }
         });
-
         if (anime && anime.total_episodios && eps > anime.total_episodios) {
             throw `Episódios assistidos (${eps}) excede o total do anime (${anime.total_episodios}).`;
         }
 
         return await prisma.acompanhamentos.create({
             data: {
-                status: status || 'Assistindo',
+                status,
                 episodios_assistidos: eps,
                 nota: nota !== undefined && nota !== null && nota !== '' ? parseFloat(nota) : null,
-                anime_id: animeIdNum
+                anime_id: parseInt(anime_id),
+                usuario_email: emailLogado
             }
         });
     } catch (err) {
         throw "Erro ao inserir o acompanhamento: " + err;
     }
-};
-
-const updateAcompanhamentoDB = async (body) => {
-    try {
-        const { id, status, episodios_assistidos, nota, anime_id } = body;
-
-        const eps = parseInt(episodios_assistidos) || 0;
-        if (eps < 0) {
-            throw "A quantidade de episódios assistidos não pode ser negativa.";
-        }
-
-        const animeIdNum = parseInt(anime_id);
-
-        const anime = await prisma.animes.findUnique({
-            where: { id: animeIdNum }
-        });
-
-        if (anime && anime.total_episodios && eps > anime.total_episodios) {
-            throw `Episódios assistidos (${eps}) excede o total do anime (${anime.total_episodios}).`;
-        }
-
-        return await prisma.acompanhamentos.update({
-            where: { id: parseInt(id) },
-            data: {
-                status,
-                episodios_assistidos: eps,
-                nota: nota !== undefined && nota !== null && nota !== '' ? parseFloat(nota) : null,
-                anime_id: animeIdNum
-            }
-        });
-    } catch (err) {
-        throw "Erro ao alterar o acompanhamento: " + err;
-    }
-};
-
-const deleteAcompanhamentoDB = async (id) => {
-    try {
-        await prisma.acompanhamentos.delete({
-            where: { id: parseInt(id) }
-        });
-        return "Acompanhamento removido com sucesso";
-    } catch (err) {
-        if (err.code === 'P2025') {
-            throw `Nenhum registro encontrado com o id ${id} para ser removido`;
-        }
-        throw "Erro ao remover o acompanhamento: " + err;
-    }
-};
-
-module.exports = {
-    getAcompanhamentosDB,
-    getAcompanhamentoPorIdDB,
-    addAcompanhamentoDB,
-    updateAcompanhamentoDB,
-    deleteAcompanhamentoDB
 };
