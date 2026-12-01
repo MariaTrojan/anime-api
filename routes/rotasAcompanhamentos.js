@@ -18,7 +18,6 @@ rotasAcompanhamentos.route('/acompanhamento')
 
 rotasAcompanhamentos.route('/acompanhamento/:id')
    .get(verificaJWT, getAcompanhamentoPorId)
-   .delete(verificaJWT, verificaAdmin, deleteAcompanhamento);
+   .delete(verificaJWT, deleteAcompanhamento);
 
 module.exports = { rotasAcompanhamentos };
-
