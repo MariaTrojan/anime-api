@@ -52,3 +52,11 @@ const addAcompanhamentoDB = async (body, emailLogado) => {
         throw "Erro ao inserir o acompanhamento: " + err;
     }
 };
+
+module.exports = {
+    getAcompanhamentosDB,
+    getAcompanhamentoPorIdDB,
+    addAcompanhamentoDB,
+    updateAcompanhamentoDB,
+    deleteAcompanhamentoDB
+};
