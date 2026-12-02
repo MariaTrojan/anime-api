@@ -7,7 +7,7 @@ const {
 } = require('../usecases/acompanhamentoUseCases');
 
 const getAcompanhamentos = async (request, response) => {
-    await getAcompanhamentosDB()
+    await getAcompanhamentosDB(request.usuario.email)
         .then(data => response.status(200).json(data))
         .catch(err => response.status(400).json({
             status: 'error',
@@ -25,7 +25,7 @@ const getAcompanhamentoPorId = async (request, response) => {
 };
 
 const addAcompanhamento = async (request, response) => {
-    await addAcompanhamentoDB(request.body)
+    await addAcompanhamentoDB(request.body, request.usuario.email)
         .then(data => response.status(200).json({
             status: "success",
             message: "Acompanhamento criado",
@@ -38,7 +38,7 @@ const addAcompanhamento = async (request, response) => {
 };
 
 const updateAcompanhamento = async (request, response) => {
-    await updateAcompanhamentoDB(request.body)
+    await updateAcompanhamentoDB(request.body, request.usuario.email)
         .then(data => response.status(200).json({
             status: "success",
             message: "Acompanhamento alterado",
@@ -51,7 +51,7 @@ const updateAcompanhamento = async (request, response) => {
 };
 
 const deleteAcompanhamento = async (request, response) => {
-    await deleteAcompanhamentoDB(parseInt(request.params.id))
+    await deleteAcompanhamentoDB(parseInt(request.params.id), request.usuario.email)
         .then(data => response.status(200).json({
             status: "success",
             message: data
